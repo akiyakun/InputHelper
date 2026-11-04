@@ -116,6 +116,21 @@ Write-Done 'enter-newline.ahk を起動しました'
 Write-Step 'PowerToys Keyboard Managerの再マップ'
 $ptDir = Get-PowerToysDir
 $dsc = Join-Path $ptDir 'PowerToys.DSC.exe'
+# 古いPowerToys（0.96など）のDSCにはKeyboard Managerのprofileリソースがないため、最新版に更新する
+if ((Invoke-Native $dsc 'get --module KeyboardManager --resource profile --input "{}"').ExitCode -ne 0) {
+    Write-Note 'PowerToysのDSCがKeyboard Managerの再マップに対応していないため、PowerToysを更新します（UACの確認が出たら「はい」を押してください）'
+    winget upgrade --id Microsoft.PowerToys -e --accept-source-agreements --accept-package-agreements
+    switch ('{0:X8}' -f $LASTEXITCODE) {
+        '00000000' { Write-Done 'PowerToysを更新しました' }
+        { $_ -in '8A150109', '8A15010B' } { Write-Note 'PowerToysを更新しました。完了にはPCの再起動が必要です' }
+        default { throw "PowerToysの更新に失敗しました（exit=0x$_）" }
+    }
+    $ptDir = Get-PowerToysDir
+    $dsc = Join-Path $ptDir 'PowerToys.DSC.exe'
+    if ((Invoke-Native $dsc 'get --module KeyboardManager --resource profile --input "{}"').ExitCode -ne 0) {
+        throw 'PowerToysを更新しても、DSCがKeyboard Managerのprofileリソースに対応していません'
+    }
+}
 # DSCのsetはプロファイル全体を置き換えるため、現在の設定を読み、ほかの再マップを残したまま2件だけ入れ替える。
 $kbm = (Invoke-Dsc get KeyboardManager profile '{}').profile
 # DSCはキー名「IME Non-Convert」を受け付けないため、仮想キーコードで指定する（0x1D=無変換、0x1C=変換）
