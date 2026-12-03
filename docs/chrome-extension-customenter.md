@@ -1,9 +1,10 @@
 # Chrome拡張 CustomEnter
 
-ブラウザ版のチャットサービスで、Enterで誤送信しないようにするChrome拡張です。ソースは `chrome-extensions/` にあります。
+ブラウザ版のチャットサービス（Claude・ChatGPT・Slack・Discord）で、Enterで誤送信しないようにするChrome拡張です。ソースは `chrome-extensions/` にあります。
 
 | サイト | スクリプト | 動作 |
 | --- | --- | --- |
+| Claude（`https://claude.ai/*`） | `claude.js` | Enterで改行、Ctrl+Enterで送信 |
 | ChatGPT（`https://chatgpt.com/*`） | `chatgpt.js` | Enterで改行、Ctrl+Enterで送信 |
 | Slack（`https://app.slack.com/*`） | `slack.js` | Ctrl+Enterで送信（Enterはサイト側の設定に従う） |
 | Discord（`https://discord.com/*`） | `discord.js` | Enterによる送信を止める（Shift+Enterの改行はそのまま） |
@@ -18,13 +19,22 @@
 
 ## 各サイトの動作
 
+### Claude
+
+- 入力欄（ProseMirrorのcontenteditable）でのEnterを横取りし、Shift+Enterとして入力欄へ送り直して改行します。エディタが処理しなかった場合は直接改行を挿入します。
+- Ctrl+Enterで送信ボタン（`aria-label` が「Send message」「メッセージを送信」など）をクリックします。押すのは入力中の欄と同じ入力エリアの送信ボタンだけで、別の入力欄の送信ボタンは押しません。送信ボタンが無効なときは何もしません。
+- 送信ボタンが見つからない場合（サイトのDOM変更など）は、修飾キーなしのEnterを入力欄へ送ってClaude側の送信処理に任せます。回答生成中（停止ボタンがあるとき）は何もしません。
+- IMEの変換確定Enterはそのまま確定に使われ、送信されません。
+- Shift・Alt・Cmd（Meta）を押したEnterは変更しません。
+- ページの読み込み時、コンソールに `[CustomEnter] Claude handler loaded (1.4.0)` と表示されます。
+
 ### ChatGPT
 
 - 入力欄（`#prompt-textarea` またはcomposer内のcontenteditable）でのEnterを横取りし、Shift+Enterとして入力欄へ送り直して改行します。エディタが処理しなかった場合は直接改行を挿入します。
 - Ctrl+Enterで送信ボタンをクリックします。回答生成中の停止ボタンは押しません。送信ボタンが無効なときは何もしません。
 - IMEの変換確定Enterはそのまま確定に使われ、送信されません。
 - Shift・Alt・Cmd（Meta）を押したEnterは変更しません。
-- ページの読み込み時、コンソールに `[CustomEnter] ChatGPT handler loaded (1.3.1)` と表示されます。
+- ページの読み込み時、コンソールに `[CustomEnter] ChatGPT handler loaded (1.4.0)` と表示されます。
 
 ### Slack
 
@@ -38,4 +48,4 @@
 
 ## 動作確認
 
-各サイトで、日本語の変換確定Enterで送信されないこと、Enterで改行されること（Discordでは送信されないこと）、Ctrl+Enterで送信されること（ChatGPT・Slack）を確認します。サイトのDOM変更で動かなくなることがあるため、その場合はセレクタを見直してください。
+各サイトで、日本語の変換確定Enterで送信されないこと、Enterで改行されること（Discordでは送信されないこと）、Ctrl+Enterで送信されること（Claude・ChatGPT・Slack）を確認します。サイトのDOM変更で動かなくなることがあるため、その場合はセレクタを見直してください。

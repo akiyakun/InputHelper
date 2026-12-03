@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  console.info('[CustomEnter] ChatGPT handler loaded (1.3.1)');
+  console.info('[CustomEnter] ChatGPT handler loaded (1.4.0)');
 
   window.addEventListener('keydown', (event) => {
     // The event target may be a paragraph inside the contenteditable editor.
