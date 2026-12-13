@@ -22,7 +22,16 @@ FIELD_SESSION_KEYMAP = 41
 FIELD_CUSTOM_KEYMAP_TABLE = 42
 KEYMAP_CUSTOM = 0
 
-CONFIG_DIR = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config")) / "mozc"
+
+def mozc_profile_dir() -> Path:
+    """Mozcの設定の置き場所。Mozcと同じく、古い ~/.mozc があればそちらを使う。"""
+    legacy = Path.home() / ".mozc"
+    if legacy.is_dir():
+        return legacy
+    return Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "mozc"
+
+
+CONFIG_DIR = mozc_profile_dir()
 CONFIG_FILE = CONFIG_DIR / "config1.db"
 DEFAULT_KEYMAP = Path(__file__).resolve().parent / "keymap.txt"
 
@@ -117,7 +126,7 @@ def main() -> int:
     tmp = CONFIG_FILE.with_suffix(".db.tmp")
     tmp.write_bytes(new)
     os.replace(tmp, CONFIG_FILE)
-    print(f"{keymap_path.name} をMozcのキーマップに書き込みました。")
+    print(f"{keymap_path.name} をMozcのキーマップ（{CONFIG_FILE}）に書き込みました。")
 
     restart_mozc()
     return 0
@@ -129,9 +138,14 @@ def restart_mozc() -> None:
     IMEオフ（直接入力）中にどのキーでオンにするかはibus-engine-mozcが起動時に覚えるため、
     mozc_serverだけでなくエンジンも起動し直す必要がある。
     """
+    # ibusの今のエンジンがMozcのときだけ、止めたあとにMozcへ戻す（ほかの入力方式に切り替えない）。
+    current = ""
+    if shutil.which("ibus"):
+        current = subprocess.run(["ibus", "engine"], check=False,
+                                 capture_output=True, text=True).stdout.strip()
     subprocess.run(["pkill", "-x", "mozc_server"], check=False)
     engine = subprocess.run(["pkill", "-f", "/ibus-engine-mozc"], check=False)
-    if engine.returncode == 0 and shutil.which("ibus"):
+    if engine.returncode == 0 and current == "mozc-jp":
         time.sleep(1)
         subprocess.run(["ibus", "engine", "mozc-jp"], check=False)
     print("Mozcを起動し直しました。")

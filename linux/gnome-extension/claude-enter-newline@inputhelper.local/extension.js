@@ -157,10 +157,14 @@ export default class ClaudeEnterNewlineExtension extends Extension {
     _sendAfterControlReleased(enter) {
         if (this._waitId)
             return;
+        // Ctrlを離すまでの間に前面のウィンドウが変わったら、別のアプリにEnterを送らないよう取りやめる。
+        const window = global.display.focus_window;
         let waited = 0;
         this._waitId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, RELEASE_POLL_MS, () => {
             const [, , modifiers] = global.get_pointer();
-            if (modifiers & Clutter.ModifierType.CONTROL_MASK) {
+            if (global.display.focus_window !== window) {
+                console.log(`${LOG_PREFIX} focus changed before Ctrl was released; not sending`);
+            } else if (modifiers & Clutter.ModifierType.CONTROL_MASK) {
                 waited += RELEASE_POLL_MS;
                 if (waited < RELEASE_TIMEOUT_MS)
                     return GLib.SOURCE_CONTINUE;
@@ -176,6 +180,8 @@ export default class ClaudeEnterNewlineExtension extends Extension {
     _send(enter) {
         // 送るEnterと同じキーを取ったままだと、また改行に変換されるので、そのキーだけいったん外す。
         // 押されたほうのキーは取ったままなので、この間に押されたEnterも改行に変換される。
+        // ただし外している間（REGRAB_DELAY_MS）に同じキー（ふつうはテンキーのEnter）を押すと、
+        // 変換されずにそのまま届く。
         this._passAccelerator = enter === Clutter.KEY_KP_Enter ? 'KP_Enter' : 'Return';
         this._update();
         this._tap([enter]);

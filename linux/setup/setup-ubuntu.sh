@@ -30,11 +30,21 @@ if ! dpkg -s ibus-mozc >/dev/null 2>&1; then
   exit 1
 fi
 
+# linux/mozc/keymap.txt は、Ctrl+Shift+9/0が英語配列の「(」「)」として届く前提で書いている。
+# 日本語配列（jp）などでは記号の位置が違い、IMEのオン・オフが効かないか逆になるため、何も変えずに止める。
+current="$(gsettings get org.gnome.desktop.input-sources sources)"
+other_layouts="$(grep -oE "\('xkb', '[^']+'\)" <<<"$current" | grep -vF "('xkb', 'us')" || true)"
+if [ -n "$other_layouts" ]; then
+  echo "入力ソースに英語(US)以外のキーボード配列があります: $(echo $other_layouts)" >&2
+  echo "Mozcのキー設定は英語配列を前提にしているため、何も変更せずに終了します。" >&2
+  echo "英語配列で使う場合は、設定 → キーボード → 入力ソースで英語(US)とMozcだけにしてから、もう一度実行してください。" >&2
+  exit 1
+fi
+
 step "Mozcのキー設定"
 python3 -I "$ROOT/linux/mozc/apply_keymap.py"
 
 step "入力ソース"
-current="$(gsettings get org.gnome.desktop.input-sources sources)"
 if [ "$current" = "[$MOZC_SOURCE]" ]; then
   echo "入力ソースはMozcだけになっています。"
 else
@@ -83,6 +93,9 @@ EOF
 state="$(gnome-extensions info "$UUID" 2>/dev/null | sed -n 's/^ *\(State\|状態\): *//p' || true)"
 if [ "$state" = "ACTIVE" ] && [ "$changed" = 0 ]; then
   echo "拡張機能は動いています。"
+elif [ "$state" = "ACTIVE" ]; then
+  echo
+  echo "拡張機能を更新しました。新しい版は、一度ログアウトしてログインし直すと使われます。"
 else
   echo
   echo "拡張機能は、一度ログアウトしてログインし直すと動き始めます。"

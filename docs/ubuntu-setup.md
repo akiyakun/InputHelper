@@ -53,7 +53,7 @@ bash linux/setup/setup-ubuntu.sh
 
 | 内容 | 詳細 |
 | --- | --- |
-| Mozcのキー設定 | `linux/mozc/keymap.txt` をMozcの設定（`~/.config/mozc/config1.db`）に書き込み、Mozcを起動し直す。キー設定以外のMozcの設定は変更しない。変更前の設定は `config1.db.bak-日時` として残す |
+| Mozcのキー設定 | `linux/mozc/keymap.txt` をMozcの設定（`~/.config/mozc/config1.db`。古い `~/.mozc` があればそちら）に書き込み、Mozcを起動し直す。キー設定以外のMozcの設定は変更しない。変更前の設定は `config1.db.bak-日時` として残す |
 | 入力ソース | Mozcだけにする（英語の入力ソースを外す）。英字はMozcの直接入力で打つ。変更前の値と、元に戻すコマンドを表示する |
 | GNOME拡張機能 | `linux/gnome-extension/claude-enter-newline@inputhelper.local` を `~/.local/share/gnome-shell/extensions/` にコピーして有効にする |
 
@@ -66,7 +66,7 @@ MacのKarabinerは、Windows Appが前面のとき、左Cmd単押し・英数キ
 | 変換前入力中・変換中・サジェスト表示中・予測変換中・入力文字なし | Ctrl Shift ( | IMEを無効化 |
 | 直接入力・変換前入力中・変換中・サジェスト表示中・予測変換中・入力文字なし | Ctrl Shift ) | IMEを有効化 |
 
-UbuntuのMozcでは、Ctrl+Shift+9・Ctrl+Shift+0は数字ではなく、記号の `(`・`)` として届きます。そのため、キー設定にも `(`・`)` で書いています。
+UbuntuのMozcでは、Ctrl+Shift+9・Ctrl+Shift+0は数字ではなく、記号の `(`・`)` として届きます。そのため、キー設定にも `(`・`)` で書いています。これは英語配列の場合で、日本語配列では記号の位置が違うため、セットアップスクリプトは入力ソースに英語(US)以外の配列があると何も変えずに止まります。
 
 すでに英字（直接入力）のときに左Cmdを単押しすると、Ctrl+Shift+9はMozcで止まらず、そのままアプリに届きます。MozcのキーマップにはIMEオフ中のキーを受け止める設定がないためです。ふつうのアプリではこのキーに機能が割り当てられていないので、何も起きません。
 
@@ -82,7 +82,7 @@ GNOME拡張機能 `Claude Enter Newline` は、Claudeデスクトップアプリ
 | Ctrl+Enter | Enter（Ctrlを離したときに送る） | 送信（変換中は確定） |
 | Shift+Enter | そのまま | 改行 |
 
-Ctrl+Enterの送信は、Ctrlを離した時点で行われます。Ctrlを5秒以上押し続けた場合は送信しません。
+Ctrl+Enterの送信は、Ctrlを離した時点で行われます。Ctrlを5秒以上押し続けた場合や、Ctrlを離す前にほかのウィンドウが前面になった場合は送信しません。送信した直後の0.15秒ほどは、テンキーのEnterが変換されずにそのまま届きます（Macのキーボードで使う場合は関係ありません）。
 
 ### 仕組み
 
@@ -117,6 +117,6 @@ Claudeを前面にしたときの行が `target=true` になっていなけれ�
 
 ## 元に戻す
 
-- 拡張機能: `gnome-extensions disable claude-enter-newline@inputhelper.local` で止めます（ログインし直すと読み込まれなくなります）。消す場合は `~/.local/share/gnome-shell/extensions/claude-enter-newline@inputhelper.local` を削除します。
+- 拡張機能: `gnome-extensions disable claude-enter-newline@inputhelper.local` で止めます。すぐに止まり、ClaudeのEnterは通常の動作（送信）に戻ります。消す場合は `~/.local/share/gnome-shell/extensions/claude-enter-newline@inputhelper.local` を削除します。
 - Mozcのキー設定: `~/.config/mozc/config1.db.bak-日時` を `config1.db` に戻します（バックアップがない場合は `config1.db` を削除すると初期設定に戻ります）。そのあと、ログインし直すか `pkill -x mozc_server; pkill -f /ibus-engine-mozc; ibus engine mozc-jp` を実行します。
 - 入力ソース: セットアップ時に表示された `gsettings set ...` のコマンドを実行します。
