@@ -3,7 +3,7 @@
 #
 # 1. Mozcのキー設定（linux/mozc/keymap.txt）を書き込む
 # 2. 入力ソースをMozcだけにする
-# 3. GNOME拡張機能「Claude Enter Newline」を入れて有効にする（反映は次回ログインから）
+# 3. GNOME拡張機能「Claude Enter Newline」を入れて有効にする（初めて入れたときと更新したときは、次回ログインから動く）
 #
 # 使い方: リポジトリのルートで bash linux/setup/setup-ubuntu.sh
 set -euo pipefail
@@ -77,11 +77,20 @@ def get(key):
     out = subprocess.run(["gsettings", "get", "org.gnome.shell", key],
                          check=True, capture_output=True, text=True).stdout.strip()
     return out
-raw = get("enabled-extensions").removeprefix("@as ")
-enabled = ast.literal_eval(raw)
+def get_list(key):
+    return ast.literal_eval(get(key).removeprefix("@as "))
+def set_list(key, value):
+    subprocess.run(["gsettings", "set", "org.gnome.shell", key, str(value)], check=True)
+# gnome-extensions disable で止めると disabled-extensions に入り、enabled-extensions より優先される。
+# 残っていると、次のログインから拡張機能が動かないので外す。
+disabled = get_list("disabled-extensions")
+if uuid in disabled:
+    set_list("disabled-extensions", [e for e in disabled if e != uuid])
+    print("無効にした拡張機能の一覧から外しました。")
+enabled = get_list("enabled-extensions")
 if uuid not in enabled:
     enabled.append(uuid)
-    subprocess.run(["gsettings", "set", "org.gnome.shell", "enabled-extensions", str(enabled)], check=True)
+    set_list("enabled-extensions", enabled)
     print("拡張機能を有効にしました。")
 else:
     print("拡張機能は有効になっています。")
@@ -90,7 +99,16 @@ if get("disable-user-extensions") == "true":
     print("ユーザーの拡張機能を使えるようにしました。")
 EOF
 
-state="$(gnome-extensions info "$UUID" 2>/dev/null | sed -n 's/^ *\(State\|状態\): *//p' || true)"
+extension_state() {
+  gnome-extensions info "$UUID" 2>/dev/null | sed -n 's/^ *\(State\|状態\): *//p' || true
+}
+# 設定を変えた直後は、GNOME Shellが拡張機能を有効にし終えるまで少しかかるので、数秒だけ待つ。
+state="$(extension_state)"
+for _ in 1 2 3 4 5 6 7 8 9 10; do
+  case "$state" in INITIALIZED|INACTIVE) ;; *) break ;; esac
+  sleep 0.3
+  state="$(extension_state)"
+done
 if [ "$state" = "ACTIVE" ] && [ "$changed" = 0 ]; then
   echo "拡張機能は動いています。"
 elif [ "$state" = "ACTIVE" ]; then

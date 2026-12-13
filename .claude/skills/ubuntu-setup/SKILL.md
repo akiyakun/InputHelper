@@ -71,8 +71,9 @@ Claudeを前面にしたときの行が `target=true` になっていなけれ�
 
 ## 注意
 
+- `gnome-extensions disable` で止めると `org.gnome.shell disabled-extensions` に入り、`enabled-extensions` より優先される。状態が `INITIALIZED` のまま動かないときはここを確認する。スクリプトはこの一覧から外している。
 - `gnome-extensions enable` は、まだ読み込まれていない拡張機能には使えない。スクリプトは `org.gnome.shell enabled-extensions` に直接足している。この設定を書き換えるときは、既存の値を読んでから足す（丸ごと上書きしない）。
-- `dbus-run-session` で別のGNOME Shellを動かしてテストする場合でも、dconfの書き込みは本物のユーザー設定に届く（`XDG_CONFIG_HOME` を変えても分けられない）。テスト用に `dconf write` や `gsettings set` をしない。
+- `dbus-run-session` で別のGNOME Shellを動かしてテストする場合でも、dconfの書き込みは本物のユーザー設定に届く（`XDG_CONFIG_HOME` を変えても分けられない）。テスト用に `dconf write` や `gsettings set`、`gnome-extensions enable/disable` をしない。
 - RDPのキー入力はevdevを通らないので、xremap・keyd・input-remapperなどでは変換できない。Enterの変換はGNOME拡張機能で行う。
 - 仮想キーボードから、押されたままのキーと同じキーを押すと、GNOMEが二重押しとして捨てる。拡張機能はReturnの代わりにKP_Enterを送っている。
 - Mozcのキー設定（`~/.config/mozc/config1.db`）はprotobufで、`linux/mozc/apply_keymap.py` がキーマップのフィールド（41・42）だけを差し替える。書き込んだあとは `ibus-engine-mozc` も起動し直さないと、直接入力からオンに戻すキーが反映されない（スクリプトは起動し直す）。

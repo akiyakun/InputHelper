@@ -106,7 +106,7 @@ RDPで届くキーは、GNOMEの内部に直接入力されます。そのため
 journalctl --user -b -g claude-enter-newline
 ```
 
-Claudeを前面にしたときの行が `target=true` になっていなければ、Claudeを見分けられていません。その行の `wm_class` の値を `extension.js` の `TARGET_APP_IDS` に小文字で追加してください。拡張機能が有効かどうかは `gnome-extensions info claude-enter-newline@inputhelper.local` で確認できます（状態が `ACTIVE` なら動いています）。
+Claudeを前面にしたときの行が `target=true` になっていなければ、Claudeを見分けられていません。その行の `wm_class` の値を `extension.js` の `TARGET_APP_IDS` に小文字で追加してください。拡張機能が有効かどうかは `gnome-extensions info claude-enter-newline@inputhelper.local` で確認できます（状態が `ACTIVE` なら動いています）。`INITIALIZED` のままなら、`gsettings get org.gnome.shell disabled-extensions` に入っていないか確認し、入っていれば `bash linux/setup/setup-ubuntu.sh` を実行し直します。
 
 ## 動作確認
 
@@ -117,6 +117,6 @@ Claudeを前面にしたときの行が `target=true` になっていなけれ�
 
 ## 元に戻す
 
-- 拡張機能: `gnome-extensions disable claude-enter-newline@inputhelper.local` で止めます。すぐに止まり、ClaudeのEnterは通常の動作（送信）に戻ります。消す場合は `~/.local/share/gnome-shell/extensions/claude-enter-newline@inputhelper.local` を削除します。
+- 拡張機能: `gnome-extensions disable claude-enter-newline@inputhelper.local` で止めます。すぐに止まり、ClaudeのEnterは通常の動作（送信）に戻ります。止めると「有効な拡張機能」の一覧（`enabled-extensions`）から外れ、「無効にした拡張機能」の一覧（`disabled-extensions`）に入ります。無効の一覧は有効の一覧より優先されるので、また使うときは `bash linux/setup/setup-ubuntu.sh` を実行して、両方の一覧を直します。消す場合は `~/.local/share/gnome-shell/extensions/claude-enter-newline@inputhelper.local` を削除します。
 - Mozcのキー設定: `~/.config/mozc/config1.db.bak-日時` を `config1.db` に戻します（バックアップがない場合は `config1.db` を削除すると初期設定に戻ります）。そのあと、ログインし直すか `pkill -x mozc_server; pkill -f /ibus-engine-mozc; ibus engine mozc-jp` を実行します。
 - 入力ソース: セットアップ時に表示された `gsettings set ...` のコマンドを実行します。
