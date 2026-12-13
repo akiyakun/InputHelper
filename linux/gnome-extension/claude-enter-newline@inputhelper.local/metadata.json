@@ -1,0 +1,7 @@
+{
+  "uuid": "claude-enter-newline@inputhelper.local",
+  "name": "Claude Enter Newline",
+  "description": "Claudeデスクトップアプリが前面のとき、Enterを改行（Shift+Enter）に、Ctrl+Enterを送信（Enter）にします。InputHelperの一部です。",
+  "shell-version": ["45", "46", "47", "48"],
+  "version-name": "1.0.0"
+}
