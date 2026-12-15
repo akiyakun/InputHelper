@@ -4,7 +4,7 @@ Windows App（`com.microsoft.rdc.macos`）でWindowsへリモート接続して�
 
 | ファイル | 内容 |
 | --- | --- |
-| `macos/karabiner/remote-windows-keybind.json` | Cmd→Ctrl変換、Cmd+SpaceでAlfredを開く |
+| `macos/karabiner/remote-windows-keybind.json` | Cmd→Ctrl変換、Cmd+SpaceでAlfredを開く、Tab+Cmd+BでClipyのスニペットを開く |
 | `macos/karabiner/remote-ime.json` | Cmd単押し・英数／かなキーでIME切替（[Synergy](synergy-ime.md)・Chromeリモートデスクトップ用ルールも同梱） |
 
 ## ルールの配置順
@@ -58,3 +58,25 @@ Cmd→Ctrl変換時に左右Cmdの押下状態を変数へ記録し、キーを�
 物理Ctrl+Space、Cmd+Shift+Spaceはこの起動処理の対象外です。Synergy操作中も適用しません。Alfredが開いたらCmdを離して入力してください。
 
 動作確認: RDP中の左右Cmd+Spaceによる検索欄の表示、Cmd単押しのIME切替、Cmd+C/V、物理Ctrl+SpaceのWindows側への送信を確認します。初回にmacOSからAlfredの操作許可を求められた場合は許可してください。
+
+## Windows App使用中にTab+Cmd+BでClipyのスニペットを開く
+
+Windows AppではCmdがCtrlに変換されるので、MacのClipyのショートカットが効きません。`remote-windows-keybind.json` は、Windows Appが前面のときにTab+左Cmd+Bを押すと、Clipyのスニペット表示用ショートカットであるCtrl+Cmd+BをMac側へ送ります。
+
+Tabを押している間は右Ctrlとして扱う個人設定のKarabinerルール（「Tab Emacs」、本リポジトリには含みません）を前提にしています。このルールでTab+Cmd+BはMacではCtrl+Cmd+Bになります。Windows App使用中は左Cmdが左Ctrlに変わるため、このルールは左Ctrl・右Ctrlの同時押しと、左Cmdの押下状態の記録で判定します。
+
+右CmdはTabと同じ右Ctrlに変換され、Tabを押しているかどうかを区別できないため対象外です。右Cmdを押している間は発火しないので、左右Cmd+BはそのままWindows側へ送ります。Synergy操作中も適用しません。
+
+既存の `Windows App: Cmd to Ctrl ...` ルールに追加した処理なので、登録済みのルールを一度削除して[手動反映](#手動反映)の手順で追加し直し、配置順を戻してください。
+
+Clipyのショートカットを変更した場合は、このルールの `to` も合わせて変更してください。
+
+Clipyは選んだ項目をクリップボードへ入れたあと、ソフトウェアでCmd+Vを送って貼り付けます。Windows AppはこのCmdを受け取らず `v` だけを入力し、KarabinerもソフトウェアのキーはCtrlに変換できません。そのため、Clipyの環境設定で「選択後に自動でペースト」をオフにし、選んだあとに自分でCmd+V（RDP中はCtrl+Vとして送信）を押して貼り付けます。コマンドで変更する場合は次を実行します。
+
+```bash
+defaults write com.clipy-app.Clipy kCPYPrefInputPasteCommandKey -bool false
+```
+
+この設定はMacのアプリでも有効になるため、Macでも選んだあとにCmd+Vを押します。
+
+動作確認: RDP中にTab+左Cmd+Bを押してスニペットのメニューが表示され、選んだあとCmd+Vで接続先に貼り付けられることを確認します。Cmd+B（Ctrl+B）とTab単押しがWindows側へ送られることも確認してください。
