@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  console.info('[CustomEnter] Claude handler loaded (1.4.0)');
+  console.info('[CustomEnter] Claude handler loaded (1.4.1)');
 
   // claude.ai's composer is a ProseMirror (tiptap) contenteditable.
   const EDITOR_SELECTOR = [

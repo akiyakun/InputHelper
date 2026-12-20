@@ -26,15 +26,15 @@
 - 送信ボタンが見つからない場合（サイトのDOM変更など）は、修飾キーなしのEnterを入力欄へ送ってClaude側の送信処理に任せます。回答生成中（停止ボタンがあるとき）は何もしません。
 - IMEの変換確定Enterはそのまま確定に使われ、送信されません。
 - Shift・Alt・Cmd（Meta）を押したEnterは変更しません。
-- ページの読み込み時、コンソールに `[CustomEnter] Claude handler loaded (1.4.0)` と表示されます。
+- ページの読み込み時、コンソールに `[CustomEnter] Claude handler loaded (1.4.1)` と表示されます。
 
 ### ChatGPT
 
-- 入力欄（`#prompt-textarea` またはcomposer内のcontenteditable）でのEnterを横取りし、Shift+Enterとして入力欄へ送り直して改行します。エディタが処理しなかった場合は直接改行を挿入します。
+- 入力欄（`#prompt-textarea`、`#mobile-composer-prompt`、またはcomposer内のtextarea・contenteditable）でのEnterを横取りし、Shift+Enterとして入力欄へ送り直して改行します。エディタが処理しなかった場合は直接改行を挿入します。
 - Ctrl+Enterで送信ボタンをクリックします。回答生成中の停止ボタンは押しません。送信ボタンが無効なときは何もしません。
 - IMEの変換確定Enterはそのまま確定に使われ、送信されません。
 - Shift・Alt・Cmd（Meta）を押したEnterは変更しません。
-- ページの読み込み時、コンソールに `[CustomEnter] ChatGPT handler loaded (1.4.0)` と表示されます。
+- ページの読み込み時、コンソールに `[CustomEnter] ChatGPT handler loaded (1.4.1)` と表示されます。
 
 ### Slack
 
@@ -48,4 +48,4 @@
 
 ## 動作確認
 
-各サイトで、日本語の変換確定Enterで送信されないこと、Enterで改行されること（Discordでは送信されないこと）、Ctrl+Enterで送信されること（Claude・ChatGPT・Slack）を確認します。サイトのDOM変更で動かなくなることがあるため、その場合はセレクタを見直してください。
+各サイトで、日本語の変換確定Enterで送信されないこと、Enterで改行されること（Discordでは送信されないこと）、Ctrl+Enterで送信されること（Claude・ChatGPT・Slack）を確認します。サイトのDOM変更で動かなくなることがあるため、その場合はセレクタを見直してください。Claude Codeでは、スキル `.claude/skills/chrome-extension-fix` で調査から修正まで行えます（「ChatGPTのEnterで改行できなくなった」などと頼みます）。
