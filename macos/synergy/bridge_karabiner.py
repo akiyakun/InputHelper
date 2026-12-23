@@ -16,14 +16,25 @@ import tempfile
 from watch_screens import TRANSITION, default_log, log_message, watch
 
 
-CLI = Path('/Library/Application Support/org.pqrs/Karabiner-Elements/bin/karabiner_cli')
+# Karabiner-Elements 17.0.0 moved the CLI into the app bundle.
+CLI_PATHS = (
+    Path('/Applications/Karabiner-Elements.app/Contents/Helpers/karabiner_cli'),
+    Path('/Library/Application Support/org.pqrs/Karabiner-Elements/bin/karabiner_cli'),
+)
 VARIABLE = 'customenter_synergy_windows'
 DISCONNECT = re.compile(r'client "([^"]+)" has disconnected', re.I)
 STOP = re.compile(r'stopping core process|stopped core process|server is dead|\bsuspend\b', re.I)
 
 
+def find_cli(paths=CLI_PATHS):
+    for path in paths:
+        if path.is_file():
+            return path
+    raise RuntimeError('Karabiner CLIが見つかりません: ' + ', '.join(map(str, paths)))
+
+
 class Bridge:
-    def __init__(self, target, cli=CLI):
+    def __init__(self, target, cli):
         self.target = target.casefold()
         self.cli = cli
         self.active = None
@@ -71,8 +82,6 @@ def main():
     parser.add_argument('--reset', action='store_true', help='監視せず、Windows用ルールをOFFにする')
     parser.add_argument('--service-log', type=Path, help='容量制限付きの監視ログ')
     args = parser.parse_args()
-    if not args.target and not args.reset:
-        parser.error('--target でWindows側の画面名を指定してください')
     handlers = None
     if args.service_log:
         args.service_log.parent.mkdir(parents=True, exist_ok=True)
@@ -80,9 +89,13 @@ def main():
                                         backupCount=3, encoding='utf-8')]
     logging.basicConfig(level=logging.INFO, handlers=handlers,
                         format='%(asctime)s %(levelname)s %(message)s')
-    if not CLI.is_file():
-        raise RuntimeError(f'Karabiner CLIが見つかりません: {CLI}')
-    bridge = Bridge(args.target or '')
+    if not args.target and not args.reset:
+        message = '--target でWindows側の画面名を指定してください'
+        if args.service_log:
+            # The LaunchAgent discards stderr, so leave the reason in its log.
+            logging.error(message)
+        parser.error(message)
+    bridge = Bridge(args.target or '', find_cli())
     if args.reset:
         bridge.reset()
         return
