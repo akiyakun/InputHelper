@@ -13,7 +13,7 @@ Synergyのログを監視スクリプトが読み、Windowsへ移動したらKar
 | `macos/synergy/bridge_karabiner.py` | 監視スクリプト本体。Karabinerの変数を切り替える |
 | `macos/synergy/watch_screens.py` | Synergyログの監視と画面移動の判定 |
 | `macos/synergy/launch_agent.py` | 自動起動用のLaunchAgent plistを生成する |
-| `macos/synergy/test_log_formats.py` | ログ形式の回帰テスト |
+| `macos/synergy/test_log_formats.py` | ログ形式と起動時の確認の回帰テスト |
 | `macos/karabiner/remote-ime.json` | Synergy用ルール（v7）、Chromeリモートデスクトップ用ルール（v3）、[Windows App用ルール](karabiner-windows-app.md) |
 | `macos/karabiner/enter-newline.json` | [Codex／ClaudeのEnter変換](karabiner-enter-newline.md)（v2）。Synergy操作中は適用しない |
 
@@ -147,8 +147,8 @@ python3 "./macos/synergy/bridge_karabiner.py" --reset
 ## トラブルシューティング
 
 - **Windowsへ移動してもIMEが切り替わらない**: Karabiner-EventViewerのVariablesで、Windowsへ移動したときに `customenter_synergy_windows` が1、Macへ戻ると0になるか確認します。
-- **Cmd+C/VでコピペできずWin+C/Vの動作になる**: Macの前面アプリがWindows App以外のときに起きる場合は、Synergyの修飾キーの入れ替え（[設定](#2-synergyの設定)）が外れていないか確認します。Windows Appが前面のときだけ起きる場合は、監視スクリプトが止まって `customenter_synergy_windows` が0のままになり、Windows App用のCmd→Ctrl変換とSynergyの入れ替えが二重にかかっています。
-- **監視スクリプトが起動しない**: `synergy-ime.log` のエラーを確認します。「Karabiner CLIが見つかりません」はKarabiner-Elementsの場所、「--target でWindows側の画面名を指定してください」は古いplistが原因です。後者は[plistを生成し直して](#5-自動起動macos-launchagent)再登録してください。
+- **Cmd+C/VでコピペできずWin+C/Vの動作になる**: Macの前面アプリがWindows App以外のときに起きる場合は、Synergyの修飾キーの入れ替え（[設定](#2-synergyの設定)）が外れていないか確認します。Windows Appが前面のときだけ起きる場合は、`customenter_synergy_windows` が0のままで、Windows App用のCmd→Ctrl変換とSynergyの入れ替えが二重にかかっています。監視スクリプトが動いているか確認し、動いていれば「変数が切り替わらない」の項目を見てください。
+- **監視スクリプトが起動しない**: `synergy-ime.log` のエラーを確認します。「Karabiner CLIが見つかりません」の場合は、Karabiner-Elementsが `/Applications` にインストールされているか確認します。「--target でWindows側の画面名を指定してください」の場合は、plistが古いので[生成し直して](#5-自動起動macos-launchagent)再登録してください。ログに新しい記録がない場合は、`launchctl print`（[自動起動の操作](#自動起動の操作)）で状態を確認し、Pythonやリポジトリの場所を変えていればplistを生成し直して再登録してください。
 - **変数が切り替わらない**: `~/Library/Logs/InputHelper/synergy-ime.log` の画面移動・エラーと、Synergyの接続状態を確認します。ログの入れ替え後などはOFFのままのことがあるので、Macへ戻ってからもう一度Windowsへ移動してください。
 - **変数は1なのに修飾キーなしの単押しでも失敗する**: Synergy用ルールは最上位なので、ルールの競合ではなく送信内容や受信側の問題が考えられます。Windows側で[キー受信診断ページ](keyboard-diagnostic.md)を開き、どのキーが届いているか確認します。
 - **大文字になる・Caps Lockがおかしい**: 以前のCaps Lock方式で検証したときにONのまま残っていることがあります。MacとWindowsのそれぞれでCaps LockをOFFにしてください。

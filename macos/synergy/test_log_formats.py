@@ -67,7 +67,10 @@ class LogFormatsTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             log = Path(folder) / 'service.log'
             root = logging.getLogger()
-            with patch.object(root, 'handlers', []), \
+            self.addCleanup(root.setLevel, root.level)
+            # Fail instead of starting the real monitor if the check is broken.
+            with patch('bridge_karabiner.find_cli', side_effect=AssertionError('reached the CLI')), \
+                    patch.object(root, 'handlers', []), \
                     patch('sys.argv', ['bridge', '--service-log', str(log)]), \
                     contextlib.redirect_stderr(io.StringIO()):
                 with self.assertRaises(SystemExit):
