@@ -44,6 +44,8 @@ Windows操作中（`customenter_synergy_windows = 1`）は次のように動き�
 
 MacのSynergy設定で、Windows向けに `super = ctrl`、`ctrl = super` を設定します。
 
+この入れ替えがないと、Synergy経由のCmd+C/VがWindowsにはWin+C/Vとして届き、コピー・貼り付けができません。
+
 SynergyでのWindows側の画面名を控えておきます。監視スクリプトと自動起動の設定で `--target` に指定します。以下の例では `WINDOWS-PC` としています。
 
 ### 3. Karabinerのルールを登録
@@ -145,6 +147,8 @@ python3 "./macos/synergy/bridge_karabiner.py" --reset
 ## トラブルシューティング
 
 - **Windowsへ移動してもIMEが切り替わらない**: Karabiner-EventViewerのVariablesで、Windowsへ移動したときに `customenter_synergy_windows` が1、Macへ戻ると0になるか確認します。
+- **Cmd+C/VでコピペできずWin+C/Vの動作になる**: Macの前面アプリがWindows App以外のときに起きる場合は、Synergyの修飾キーの入れ替え（[設定](#2-synergyの設定)）が外れていないか確認します。Windows Appが前面のときだけ起きる場合は、監視スクリプトが止まって `customenter_synergy_windows` が0のままになり、Windows App用のCmd→Ctrl変換とSynergyの入れ替えが二重にかかっています。
+- **監視スクリプトが起動しない**: `synergy-ime.log` のエラーを確認します。「Karabiner CLIが見つかりません」はKarabiner-Elementsの場所、「--target でWindows側の画面名を指定してください」は古いplistが原因です。後者は[plistを生成し直して](#5-自動起動macos-launchagent)再登録してください。
 - **変数が切り替わらない**: `~/Library/Logs/InputHelper/synergy-ime.log` の画面移動・エラーと、Synergyの接続状態を確認します。ログの入れ替え後などはOFFのままのことがあるので、Macへ戻ってからもう一度Windowsへ移動してください。
 - **変数は1なのに修飾キーなしの単押しでも失敗する**: Synergy用ルールは最上位なので、ルールの競合ではなく送信内容や受信側の問題が考えられます。Windows側で[キー受信診断ページ](keyboard-diagnostic.md)を開き、どのキーが届いているか確認します。
 - **大文字になる・Caps Lockがおかしい**: 以前のCaps Lock方式で検証したときにONのまま残っていることがあります。MacとWindowsのそれぞれでCaps LockをOFFにしてください。
@@ -153,7 +157,7 @@ python3 "./macos/synergy/bridge_karabiner.py" --reset
 
 ## テスト
 
-旧形式とJSONL形式のログについて、画面移動の判定とログファイルの選択を確認します。Karabinerへの書き込みは行いません。macOSで実行してください。
+旧形式とJSONL形式のログについて、画面移動の判定とログファイルの選択を確認します。Karabiner CLIの場所の判定と、`--target` がないときのエラー記録も確認します。Karabinerへの書き込みは行いません。macOSで実行してください。
 
 ```sh
 python3 "./macos/synergy/test_log_formats.py"
@@ -180,5 +184,6 @@ python3 "./macos/synergy/test_log_formats.py"
 - **v7（Synergy）／v3（Chromeリモートデスクトップ）／v2（Codex・Claude）**: Windows操作中にMacの前面アプリのルールが反応しないよう、アプリ別ルールにSynergy操作中の除外条件を追加しました。この変更で、監視スクリプトの再起動やPowerToysの設定変更は不要です。
 - **ルールファイルの統合**: `synergy-ime.json`、`chrome-remote-desktop-ime.json` は `remote-ime.json` に、`chatgpt-enter.json`、`claude-enter.json` は `enter-newline.json` にまとめました。旧ファイルを `~/.config/karabiner/assets/complex_modifications/` にコピーしている場合は、インポート候補の重複を避けるため削除してください。旧ファイルを削除しても、登録済みのルールは消えません。
 - **JSONLログへの対応**: Synergyの `synergy.jsonl` を優先して監視するようにしました。
+- **Karabiner-Elements 17への対応**: 17.0.0で `karabiner_cli` がアプリ内（`/Applications/Karabiner-Elements.app/Contents/Helpers/`）へ移動したため、新しい場所を優先し、なければ以前の場所を使うようにしました。
 - **画面名の指定を必須に変更**: 以前は監視スクリプトに画面名の既定値がありましたが、端末固有の情報をリポジトリに含めないよう削除し、`--target` での指定を必須にしました。既定値を使っていた自動起動は起動に失敗するため、`--target` を付けて[plistを生成し直し](#5-自動起動macos-launchagent)、再登録してください。
 - **Codex用ルールの改名**: `enter-newline.json` の `CustomEnter: ChatGPT - ...` は対象がCodexアプリ（`com.openai.codex`）のため、`CustomEnter: Codex - ...` に改名しました。動作は変わりません。
